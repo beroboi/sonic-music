@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const express = require('express');
 // Eski require kodlarınızın (mongoose, express vb.) hemen altına ekleyin:
 const bcrypt = require('bcryptjs');
-const User = require('./models/user');
+const User = require('./User');
 const cors = require('cors');
 const yts = require('yt-search');
 const path = require('path');
@@ -394,4 +394,5 @@ app.get('/api/get-likes/:username', async (req, res) => {
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
     console.log(`SUNUCU HAZIR: http://localhost:${PORT}`);
+
 });
