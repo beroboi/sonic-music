@@ -1,0 +1,2027 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Obsidian Music Ultimate</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #000000;
+            --sidebar: #050505;
+            --panel: #121212;
+            --accent: #1db954;
+            --text-main: #fff;
+            --text-muted: #b3b3b3;
+            --glass: rgba(255, 255, 255, 0.07);
+            --border: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 4px;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* SIDEBAR */
+        aside {
+            width: 260px;
+            background: var(--sidebar);
+            padding: 25px 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            border-right: 1px solid var(--border);
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 900;
+            margin-bottom: 30px;
+            padding-left: 15px;
+            letter-spacing: -1px;
+            background: linear-gradient(45deg, #fff, #888);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-item {
+            padding: 12px 15px;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            gap: 15px;
+            border-radius: 6px;
+            align-items: center;
+            transition: 0.2s;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: var(--glass);
+            color: #fff;
+        }
+
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+            font-size: 18px;
+        }
+
+        /* MAIN */
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(180deg, #1e1e1e 0%, #0a0a0a 40%);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .hero-search-container {
+            padding: 40px 0 20px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 20;
+        }
+
+        .search-box {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin-top: 20px;
+        }
+
+        .search-box input {
+            background: #2a2a2a;
+            border: 1px solid transparent;
+            color: #fff;
+            padding: 14px 45px 14px 20px;
+            border-radius: 50px;
+            width: 100%;
+            font-size: 15px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .search-box input:focus {
+            background: #333;
+            border-color: #555;
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        #suggestions {
+            position: absolute;
+            top: 55px;
+            left: 20px;
+            right: 20px;
+            background: #2a2a2a;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            display: none;
+            overflow: hidden;
+        }
+
+        .suggest-item {
+            padding: 12px 20px;
+            color: #ddd;
+            cursor: pointer;
+            font-size: 14px;
+            border-bottom: 1px solid #333;
+        }
+
+        .suggest-item:hover {
+            background: #333;
+            color: #fff;
+        }
+
+        .content-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+            padding-bottom: 140px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 40px 0 20px 0;
+            letter-spacing: -0.5px;
+        }
+
+        .song-row {
+            display: grid;
+            grid-template-columns: 40px 4fr 3fr 80px;
+            gap: 15px;
+            align-items: center;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.2s;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .song-row:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .song-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            overflow: hidden;
+        }
+
+        .song-info img {
+            width: 42px;
+            height: 42px;
+            border-radius: 4px;
+            object-fit: cover;
+            background: #333;
+        }
+
+        .song-title {
+            font-weight: 600;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .artist-header {
+            height: 300px;
+            display: flex;
+            align-items: flex-end;
+            padding: 30px;
+            gap: 30px;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+            position: relative;
+            overflow: hidden;
+            margin: -30px -30px 30px -30px;
+        }
+
+        .artist-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            filter: blur(60px) brightness(0.6);
+            z-index: -1;
+        }
+
+        .artist-img {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            object-fit: cover;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            background: #333;
+        }
+
+        .artist-name {
+            font-size: 60px;
+            font-weight: 900;
+            line-height: 1;
+        }
+
+        /* MINI PLAYER BAR */
+        .player-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 95px;
+            background: #181818;
+            border-top: 1px solid #282828;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 25px;
+            z-index: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .player-bar:hover {
+            background: #222;
+        }
+
+        .pb-left {
+            width: 30%;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            pointer-events: none;
+        }
+
+        .pb-cover {
+            width: 56px;
+            height: 56px;
+            border-radius: 6px;
+            object-fit: cover;
+            background: #333;
+        }
+
+        .pb-info {
+            overflow: hidden;
+            max-width: 200px;
+        }
+
+        .pb-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #fff;
+            display: block;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .pb-artist {
+            font-size: 11px;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .pb-artist:hover {
+            color: var(--accent);
+        }
+
+        .pb-center {
+            width: 40%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .ctrl-btn {
+            color: var(--text-muted);
+            font-size: 16px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+            position: relative;
+            z-index: 502;
+        }
+
+        .ctrl-btn:hover {
+            color: #fff;
+            transform: scale(1.1);
+        }
+
+        .play-btn {
+            width: 35px;
+            height: 35px;
+            background: #fff;
+            color: #000;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: 0.2s;
+            z-index: 502;
+            cursor: pointer;
+            border: none;
+        }
+
+        .play-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .progress-area {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .prog-bar {
+            flex: 1;
+            height: 4px;
+            background: #444;
+            border-radius: 2px;
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+            z-index: 502;
+        }
+
+        .prog-fill {
+            height: 100%;
+            background: #fff;
+            width: 0%;
+            border-radius: 2px;
+        }
+
+        .pb-right {
+            width: 30%;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* --- FULL SCREEN PLAYER OVERLAY --- */
+        #fullPlayer {
+            position: fixed;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #111;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            transition: top 0.4s cubic-bezier(0.2, 0, 0, 1);
+            overflow: hidden;
+        }
+
+        #fullPlayer.open {
+            top: 0;
+        }
+
+        .fp-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            filter: blur(80px) brightness(0.4);
+            z-index: -1;
+        }
+
+        .fp-header {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px 30px;
+            align-items: center;
+        }
+
+        .fp-close-btn {
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .fp-content {
+            flex: 1;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            gap: 50px;
+            padding: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .fp-visual {
+            display: flex;
+            flex-direction: column;
+            width: 450px;
+            gap: 20px;
+            position: relative;
+        }
+
+        .fp-media-wrapper {
+            width: 100%;
+            aspect-ratio: 1/1;
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+            background: #000;
+        }
+
+        .fp-cover {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            opacity: 0;
+            transition: opacity 0.6s ease-in-out;
+        }
+
+        .fp-cover.loaded {
+            opacity: 1;
+            animation: fadeIn 0.6s ease-in-out;
+        }
+
+        .fp-cover.playing {
+            animation: spinCover 8s linear infinite, fadeIn 0.6s ease-in-out;
+        }
+
+
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .fp-video-container {
+            width: 100%;
+            height: 100%;
+            background: #000;
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .fp-meta h2 {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .fp-meta p {
+            font-size: 18px;
+            color: #ccc;
+        }
+
+        .fp-right-panel {
+            flex: 1;
+            height: 600px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        .fp-lyrics {
+            flex: 1;
+            width: 100%;
+            min-height: 0;
+            font-size: 24px;
+            font-weight: 600;
+            line-height: 2;
+            color: rgba(255, 255, 255, 0.7);
+            overflow-y: auto;
+            padding-right: 10px;
+            mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent);
+            -webkit-mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent);
+        }
+
+        .fp-lyrics div {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            padding: 8px 0;
+        }
+
+        /* TAB BUTONLARI */
+        .fp-toggle-capsule {
+            background: #1a1a1a;
+            border-radius: 50px;
+            padding: 4px;
+            display: inline-flex;
+            margin-bottom: 20px;
+            position: relative;
+            border: 1px solid #333;
+        }
+
+        .fp-tab-btn {
+            padding: 8px 24px;
+            border-radius: 50px;
+            border: none;
+            background: transparent;
+            color: #888;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            z-index: 2;
+        }
+
+        .fp-tab-btn.active {
+            background: #333;
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .fp-controls-area {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .fp-prog-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+            cursor: pointer;
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        .fp-prog-fill {
+            height: 100%;
+            background: #fff;
+            width: 0;
+            border-radius: 3px;
+        }
+
+        /* ESKİ KOD: .fp-buttons { display: flex; align-items: center; justify-content: space-between; margin-bottom: 30px; } */
+
+        /* YENİ KOD - Daha ferah bir görünüm için */
+        .fp-buttons {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            /* Butonları merkeze hizala */
+            gap: 30px;
+            /* Butonlar arasına 30 piksellik net bir boşluk koy */
+            margin-bottom: 30px;
+        }
+
+        .fp-main-ctrls {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            margin: 0 auto;
+        }
+
+        .fp-btn-lg {
+            font-size: 30px;
+            color: #fff;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .fp-play-lg {
+            width: 70px;
+            height: 70px;
+            background: #fff;
+            color: #000;
+            border-radius: 50%;
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: none;
+        }
+
+        .artist-link {
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .artist-link:hover {
+            color: var(--accent);
+            text-decoration: underline;
+        }
+
+        /* MOBIL */
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+
+            aside {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                width: 100%;
+                height: 60px;
+                flex-direction: row;
+                justify-content: space-around;
+                padding: 0;
+                background: #050505;
+                border-top: 1px solid #222;
+                z-index: 1000;
+            }
+
+            .logo {
+                display: none;
+            }
+
+            .nav-item {
+                flex-direction: column;
+                font-size: 10px;
+                gap: 4px;
+                padding: 5px;
+                background: transparent !important;
+            }
+
+            .nav-item i {
+                font-size: 20px;
+            }
+
+            .content-scroll {
+                padding: 15px;
+                padding-bottom: 180px;
+            }
+
+            .playlist-header,
+            .song-row>div:nth-child(3) {
+                display: none;
+            }
+
+            .song-row {
+                grid-template-columns: 40px 1fr 50px;
+            }
+
+            .player-bar {
+                bottom: 60px;
+                height: 65px;
+                padding: 0 10px;
+                transition: background 0.2s, box-shadow 0.8s ease, border-color 0.8s ease;
+            }
+
+            .pb-left {
+                width: 70%;
+            }
+
+            .pb-cover {
+                width: 45px;
+                height: 45px;
+            }
+
+            .pb-center,
+            .pb-right {
+                display: none;
+            }
+
+            .mobile-play-btn {
+                display: block !important;
+                position: absolute;
+                right: 20px;
+                font-size: 24px;
+                color: #fff;
+                z-index: 505;
+            }
+
+            .fp-content {
+                flex-direction: column;
+                padding: 20px;
+                gap: 20px;
+                text-align: center;
+                justify-content: flex-start;
+            }
+
+            .fp-visual {
+                width: 100%;
+                gap: 15px;
+            }
+
+            .fp-media-wrapper {
+                width: 80%;
+                margin: 0 auto;
+            }
+
+            .fp-right-panel {
+                height: auto;
+                flex: 1;
+            }
+
+            .fp-lyrics {
+                font-size: 18px;
+                width: 100%;
+                -webkit-overflow-scrolling: touch;
+                touch-action: pan-y;
+            }
+
+            .fp-meta h2 {
+                font-size: 22px;
+            }
+
+            .fp-btn-lg {
+                font-size: 24px;
+            }
+
+            .fp-play-lg {
+                width: 60px;
+                height: 60px;
+                font-size: 24px;
+            }
+        }
+
+        /* Tür Butonları (Keşfet Sayfası) */
+        .genre-container {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .genre-btn {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .genre-btn:hover {
+            background: #2a2a2a;
+            border-color: var(--accent);
+            color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        /* --- AUTH (KAYIT/GİRİŞ) MODAL TASARIMI --- */
+        .auth-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            /* Arka planı bulanıklaştırır */
+            z-index: 3000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .auth-box {
+            background: #121212;
+            padding: 40px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 400px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            position: relative;
+            border: 1px solid #333;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .auth-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 20px;
+            color: #888;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .auth-close:hover {
+            color: #fff;
+            transform: scale(1.1);
+        }
+
+        .auth-box h2 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-weight: 800;
+            font-size: 28px;
+        }
+
+        .auth-input {
+            background: #222;
+            border: 1px solid #333;
+            color: #fff;
+            padding: 14px 15px;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .auth-input:focus {
+            border-color: var(--accent);
+            background: #2a2a2a;
+        }
+
+        .auth-submit-btn {
+            background: var(--accent);
+            color: #000;
+            border: none;
+            padding: 14px;
+            border-radius: 50px;
+            font-weight: 800;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+            transition: 0.2s;
+        }
+
+        .auth-submit-btn:hover {
+            transform: scale(1.02);
+            filter: brightness(1.1);
+        }
+
+        .auth-switch {
+            text-align: center;
+            font-size: 13px;
+            color: #aaa;
+            margin-top: 10px;
+        }
+
+        .auth-switch span {
+            color: var(--accent);
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .auth-switch span:hover {
+            text-decoration: underline;
+        }
+
+        @media (min-width: 769px) {
+            .mobile-play-btn {
+                display: none;
+            }
+        }
+
+        /* --- BEĞENİ (KALP) ANİMASYONU --- */
+        .floating-heart {
+            position: fixed;
+            pointer-events: none;
+            color: var(--accent);
+            /* Sonic'in o anki dinamik rengini kullanır */
+            z-index: 9999;
+            font-size: 20px;
+            animation: heartFloatUp 0.8s ease-out forwards;
+        }
+
+        @keyframes heartFloatUp {
+            0% {
+                transform: translateY(0) scale(0.5) rotate(0deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(-80px) scale(1.5) rotate(25deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside>
+        <div class="logo">SONIC</div>
+        <div class="nav-item active" onclick="showPage('home')"><i class="fa-solid fa-house"></i> Anasayfa</div>
+        <div class="nav-item" onclick="showPage('search')"><i class="fa-solid fa-compass"></i> Keşfet</div>
+        <div class="nav-item" onclick="showPage('library')"><i class="fa-solid fa-heart"></i> Kitaplık</div>
+
+        <div class="nav-item" onclick="openAuthModal()"
+            style="margin-top: auto; margin-bottom: 90px; color: var(--accent);">
+            <i class="fa-solid fa-user"></i> Giriş Yap
+        </div>
+    </aside>
+
+    <main>
+        <div class="content-scroll">
+            <div id="homeView">
+                <div class="hero-search-container">
+                    <h1 style="font-weight:900; font-size:36px; margin-bottom:10px;">Müziği Keşfet</h1>
+                    <div class="search-box">
+                        <input type="text" id="searchInput" placeholder="Ne dinlemek istiyorsun?" autocomplete="off">
+                        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                        <div id="suggestions"></div>
+                    </div>
+                </div>
+                <div class="section-title">Türkiye Top 50</div>
+                <div id="trTop50Grid"></div>
+                <div class="section-title">Global Hits</div>
+                <div id="globalHitsGrid"></div>
+            </div>
+
+            <div id="searchView" style="display:none;">
+                <h2 class="section-title">Neler Popüler?</h2>
+                <div class="genre-container">
+                    <button class="genre-btn" onclick="doSearch('Türkçe Pop 2024', 'searchGrid')">🎵 Türkçe Pop</button>
+                    <button class="genre-btn" onclick="doSearch('Global Rap Hit', 'searchGrid')">🔥 Rap /
+                        Hip-Hop</button>
+                    <button class="genre-btn" onclick="doSearch('Rock Klasikleri', 'searchGrid')">🎸 Rock</button>
+                    <button class="genre-btn" onclick="doSearch('Elektronik Dans Mix', 'searchGrid')">🎧
+                        Elektronik</button>
+                    <button class="genre-btn" onclick="doSearch('Akustik Cover', 'searchGrid')">☕ Akustik</button>
+                </div>
+                <h2 class="section-title" style="margin-top: 20px;">Arama Sonuçları</h2>
+                <div id="searchGrid">
+                    <div style="color:#666;">Arama yapmak için yukarıdaki çubuğu kullanın veya bir türe tıklayın.</div>
+                </div>
+            </div>
+
+            <div id="artistView" style="display:none;">
+                <div class="artist-header">
+                    <div class="artist-bg" id="artHeroBg"></div>
+                    <img src="" id="artHeroImg" class="artist-img">
+                    <div>
+                        <div style="font-size:14px; margin-bottom:10px; display:flex; gap:10px; align-items:center;"><i
+                                class="fa-solid fa-circle-check" style="color:#3d91f4;"></i> Doğrulanmış Sanatçı</div>
+                        <div class="artist-name" id="artHeroName">...</div>
+                    </div>
+                </div>
+                <div id="artistSongsContainer"></div>
+            </div>
+            <div id="libraryView" style="display:none;">
+                <h2 class="section-title">Beğenilen Şarkılar</h2>
+                <div id="libraryGrid">
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="fullPlayer">
+        <div class="fp-bg" id="fpBg"></div>
+        <div class="fp-header">
+            <i class="fa-solid fa-angle-down fp-close-btn" onclick="closeFullPlayer()"></i>
+            <span style="font-size:12px; font-weight:600; letter-spacing:1px;">ŞİMDİ ÇALIYOR</span>
+            <i class="fa-solid fa-ellipsis" style="color:#fff; font-size:20px;"></i>
+        </div>
+        <div class="fp-content">
+            <div class="fp-visual">
+                <div class="fp-media-wrapper">
+                    <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+                        class="fp-cover" id="fpCover">
+                    <div class="fp-video-container" id="fpVideo">
+                        <div id="player" style="width:100%; height:100%;"></div>
+                    </div>
+                </div>
+
+                <div class="fp-meta">
+                    <h2 id="fpTitle">Başlık</h2>
+                    <p id="fpArtist">Sanatçı</p>
+                </div>
+                <div class="fp-controls-area">
+                    <div class="fp-prog-bar" onclick="seekClick(event, 'fp')">
+                        <div class="fp-prog-fill" id="fpProgFill"></div>
+                    </div>
+                    <div
+                        style="display:flex; justify-content:space-between; font-size:12px; color:#aaa; margin-bottom:10px;">
+                        <span id="fpCurrTime">0:00</span><span id="fpDurTime">0:00</span>
+                    </div>
+                    <div class="fp-buttons">
+                        <button class="fp-btn-lg" onclick="toggleShuffle()"><i class="fa-solid fa-shuffle"></i></button>
+                        <button class="fp-btn-lg" onclick="toggleLikeCurrent()" id="fpLikeBtn" title="Beğen"><i
+                                class="fa-regular fa-heart"></i></button>
+
+
+                        <div class="fp-main-ctrls">
+                            <button class="fp-btn-lg" onclick="playPrev()"><i
+                                    class="fa-solid fa-backward-step"></i></button>
+                            <button class="fp-play-lg" onclick="togglePlay()"><i class="fa-solid fa-play"
+                                    id="fpPlayIcon"></i></button>
+                            <button class="fp-btn-lg" onclick="playNext()"><i
+                                    class="fa-solid fa-forward-step"></i></button>
+                        </div>
+                        <button class="fp-btn-lg" onclick="downloadCurrentSong()" title="İndir"><i
+                                class="fa-solid fa-download"></i></button>
+                        <button class="fp-btn-lg" onclick="toggleRepeat()"><i class="fa-solid fa-repeat"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="fp-right-panel">
+                <div class="fp-toggle-capsule">
+                    <button class="fp-tab-btn active" onclick="switchTab('cover')" id="tabCover">Kapak</button>
+                    <button class="fp-tab-btn" onclick="switchTab('video')" id="tabVideo">Video</button>
+                </div>
+                <div class="fp-lyrics" id="fpLyrics">Şarkı sözleri yükleniyor...</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="player-bar" onclick="openFullPlayer()">
+        <div class="pb-left">
+            <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" id="pThumb"
+                class="pb-cover">
+            <div class="pb-info">
+                <div id="pTitle" class="pb-title">Hazır</div>
+                <div id="pArtist" class="pb-artist">Obsidian</div>
+            </div>
+            <button class="ctrl-btn" onclick="event.stopPropagation(); toggleLikeCurrent()" id="miniLikeBtn"
+                style="margin-left: 15px; font-size: 18px;" title="Beğen">
+                <i class="fa-regular fa-heart"></i>
+            </button>
+        </div>
+
+        <div class="pb-center">
+            <div class="controls">
+                <button class="ctrl-btn" onclick="event.stopPropagation(); toggleShuffle()"><i
+                        class="fa-solid fa-shuffle"></i></button>
+                <button class="ctrl-btn" onclick="event.stopPropagation(); playPrev()"><i
+                        class="fa-solid fa-backward-step"></i></button>
+                <button class="play-btn" onclick="event.stopPropagation(); togglePlay()"><i class="fa-solid fa-play"
+                        id="playIcon"></i></button>
+                <button class="ctrl-btn" onclick="event.stopPropagation(); playNext()"><i
+                        class="fa-solid fa-forward-step"></i></button>
+                <button class="ctrl-btn" onclick="event.stopPropagation(); toggleRepeat()"><i
+                        class="fa-solid fa-repeat"></i></button>
+            </div>
+            <div class="progress-area">
+                <span id="currTime">0:00</span>
+                <div class="prog-bar" id="progBarArea" onclick="event.stopPropagation(); seekClick(event, 'mini')">
+                    <div class="prog-fill" id="progFill"></div>
+                </div>
+                <span id="durTime">0:00</span>
+            </div>
+        </div>
+        <div class="pb-right">
+            <div class="vol-wrap" style="display:flex;align-items:center;gap:10px;">
+                <i class="fa-solid fa-volume-high" style="font-size:14px; color:#b3b3b3;"></i>
+                <input type="range" min="0" max="100" value="100"
+                    oninput="event.stopPropagation(); setVolume(this.value)" onclick="event.stopPropagation()"
+                    style="width:80px; accent-color:var(--accent);">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API = '';
+        let player;
+        let queue = [];
+        let currentIndex = -1;
+        let isShuffle = false;
+        let isRepeat = false;
+        let timer;
+        let suggestionsDebounce;
+        let currentAbortController = null; // Eski istekleri iptal etmek için kullanılacak
+
+        // ====== LRC DEĞIŞKENLERI ======
+        let syncedLyrics = [];
+        let currentLyricIndex = 0;
+
+        // --- TAB SWITCHER ---
+        let songCounter = 0; // Kaç şarkı çalındığını sayar
+        const AD_INTERVAL = 3; // Her 3 şarkıda bir reklam çıksın
+        // Reklam sesi için bir Audio nesnesi oluşturuyoruz
+        const adAudio = new Audio('./Sonic_Rush.mp3'); // Örnek ses, buraya kendi reklam .mp3 linkini koyabilirsin
+        function openAdModal() {
+            const modal = document.getElementById('adModal');
+            const timerEl = document.getElementById('adTimer');
+            modal.style.display = 'flex';
+
+            if (player && typeof player.stopVideo === 'function') player.stopVideo();
+            if (adAudio) adAudio.play().catch(e => { });
+
+            let timeLeft = 5;
+            const interval = setInterval(() => {
+                timeLeft--;
+                timerEl.innerText = `Reklam: ${timeLeft}s`;
+
+                if (timeLeft <= 0) {
+                    clearInterval(interval);
+                    if (adAudio) { adAudio.pause(); adAudio.currentTime = 0; }
+                    modal.style.display = 'none';
+
+                    // Reklam bittiğinde şarkı zaten arka planda çözülmüş (pre-resolved) olacak!
+                    loadAndPlaySong(queue[currentIndex]);
+                }
+            }, 1000);
+        }
+
+        function closeAdModal() {
+            document.getElementById('adModal').style.display = 'none';
+            if (player) player.playVideo(); // Reklam bitince şarkıya devam et
+        }
+
+        function switchTab(mode) {
+            const coverImg = document.getElementById('fpCover');
+            const videoDiv = document.getElementById('fpVideo');
+            const btnCover = document.getElementById('tabCover');
+            const btnVideo = document.getElementById('tabVideo');
+
+            if (mode === 'cover') {
+                coverImg.style.display = 'block';
+                videoDiv.style.display = 'none';
+                btnCover.classList.add('active');
+                btnVideo.classList.remove('active');
+            } else {
+                coverImg.style.display = 'none';
+                videoDiv.style.display = 'block';
+                btnCover.classList.remove('active');
+                btnVideo.classList.add('active');
+            }
+        }
+
+        window.onload = () => {
+            loadSmartChart('tr', 'trTop50Grid');
+            loadSmartChart('global', 'globalHitsGrid');
+        };
+
+        const sInput = document.getElementById('searchInput');
+        const sBox = document.getElementById('suggestions');
+
+        sInput.addEventListener('input', (e) => {
+            clearTimeout(suggestionsDebounce);
+            const val = e.target.value.trim();
+            if (val.length < 2) { sBox.style.display = 'none'; return; }
+
+            suggestionsDebounce = setTimeout(async () => {
+                const res = await fetch(`${API}/suggest?q=${encodeURIComponent(val)}`);
+                const list = await res.json();
+                if (list.length > 0) {
+                    sBox.innerHTML = list.map(item => `<div class="suggest-item" onclick="selectSuggest('${item}')"><i class="fa-solid fa-magnifying-glass" style="margin-right:10px; color:#666;"></i>${item}</div>`).join('');
+                    sBox.style.display = 'block';
+                } else { sBox.style.display = 'none'; }
+            }, 300);
+        });
+
+        function selectSuggest(val) {
+            sInput.value = val;
+            sBox.style.display = 'none';
+            doSearch(val, 'searchGrid');
+            showPage('search');
+        }
+
+        sInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') { sBox.style.display = 'none'; doSearch(e.target.value, 'searchGrid'); showPage('search'); }
+        });
+
+        function openFullPlayer() { document.getElementById('fullPlayer').classList.add('open'); }
+        function closeFullPlayer() { document.getElementById('fullPlayer').classList.remove('open'); }
+
+        async function loadSmartChart(type, gridId) {
+            const grid = document.getElementById(gridId);
+            grid.innerHTML = `<div style="padding:20px; color:#666;">Yükleniyor...</div>`;
+            try {
+                const res = await fetch(`${API}/get-chart-fast?type=${type}`);
+                const data = await res.json();
+                renderList(data, grid);
+            } catch (e) { grid.innerHTML = 'Hata.'; }
+        }
+
+        async function doSearch(q, gridId) {
+            const grid = document.getElementById(gridId);
+            grid.innerHTML = 'Aranıyor...';
+            const res = await fetch(`${API}/search-meta?q=${encodeURIComponent(q)}`);
+            const data = await res.json();
+            renderList(data, grid);
+        }
+
+        function renderList(data, grid) {
+            let html = `<div class="playlist-header"><span>#</span><span>ŞARKI</span><span>SANATÇI</span><span style="text-align:right">SÜRE</span></div>`;
+            data.forEach((s, i) => {
+                const safeData = JSON.stringify(data).replace(/'/g, "&apos;");
+                html += `
+                <div class="song-row" onclick='playContext(${safeData}, ${i})'>
+                    <span style="color:var(--accent); font-weight:bold;">${i + 1}</span>
+                    <div class="song-info">
+                        <img src="${s.cover}" onerror="this.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'">
+                        <div class="song-title">${s.title}</div>
+                    </div>
+                    <div class="artist-link" onclick="event.stopPropagation(); showArtistProfile('${s.artist.replace(/'/g, "\\'")}')">${s.artist}</div>
+                    <div>${s.duration}</div>
+                </div>
+            `;
+            });
+            grid.innerHTML = html;
+        }
+
+        // ESKİ HALİNİ SİLİP BUNU YAPIŞTIR:
+        async function playContext(list, index) {
+            // --- GİRİŞ (AUTH) KONTROLÜ ---
+            const userStr = localStorage.getItem('sonic_user');
+            if (!userStr) {
+                // Kullanıcı yoksa uyarı ver ve giriş ekranını aç
+                const msgEl = document.getElementById('authMessage');
+                msgEl.style.color = '#ff4d4d'; // Kırmızı hata rengi
+                msgEl.innerText = 'Şarkıları dinleyebilmek için lütfen giriş yapın veya ücretsiz kayıt olun.';
+                openAuthModal();
+                return; // İşlemi burada kes, şarkıyı çalma!
+            }
+            // ------------------------------
+
+            queue = list;
+            currentIndex = index;
+            await loadAndPlaySong(queue[currentIndex]);
+        }
+
+        async function loadAndPlaySong(s) {
+            if (!s) return;
+
+            // 1. Eğer bir önceki şarkı hala aranıyorsa, o isteği iptal et
+            if (currentAbortController) {
+                currentAbortController.abort();
+            }
+            currentAbortController = new AbortController();
+            const { signal } = currentAbortController;
+
+            // 2. Arayüzü (Kapak, Başlık) anında değiştir (Hız hissi verir)
+            updatePlayerUI(s);
+
+            // 3. Eğer videoId zaten biliniyorsa doğrudan oynat (En hızlı yol)
+            if (s.videoId) {
+                if (player) {
+                    player.loadVideoById(s.videoId);
+                    fetchLyrics(s);
+                }
+                return;
+            }
+
+            // 4. VideoId bilinmiyorsa sunucudan iste ama 'signal' ile takip et
+            try {
+                const res = await fetch(`${API}/resolve-track?q=${encodeURIComponent(s.artist + " " + s.title)}`, { signal });
+                const data = await res.json();
+
+                if (data.found) {
+                    s.videoId = data.foundVideoId || data.videoId; // Gelen ID'yi şarkı nesnesine kaydet (Cache)
+                    if (player) {
+                        player.loadVideoById(s.videoId);
+                        fetchLyrics(s);
+                    }
+                }
+            } catch (e) {
+                if (e.name === 'AbortError') {
+                    console.log("Eski şarkı isteği iptal edildi, yenisine geçildi.");
+                } else {
+                    console.error("Yükleme hatası:", e);
+                }
+            }
+        }
+
+        // Sayfa değiştirme fonksiyonunu güncelliyoruz (Kitaplık açıldığında listeyi yüklemesi için)
+        function showPage(p) {
+            ['homeView', 'searchView', 'libraryView', 'artistView'].forEach(id => document.getElementById(id).style.display = 'none');
+            document.getElementById(p + 'View').style.display = 'block';
+
+            if (p === 'library') {
+                loadLibrary();
+            }
+        }
+
+        // Oynatıcı UI güncellenirken kalp butonunu da güncellesin
+        // Oynatıcı UI güncellenirken kalp butonunu ve TEMA RENGİNİ güncellesin
+        function updatePlayerUI(s) {
+            document.getElementById('pTitle').innerText = s.title;
+            document.getElementById('pArtist').innerText = s.artist;
+            document.getElementById('fpTitle').innerText = s.title;
+            document.getElementById('fpArtist').innerText = s.artist;
+
+            const fpCover = document.getElementById('fpCover');
+            const pbThumb = document.getElementById('pThumb');
+
+            fpCover.classList.remove('loaded');
+            pbThumb.classList.remove('loaded');
+
+            // CORS (Farklı köken) izni - Tarayıcının resmi okumasına izin vermek için
+            fpCover.crossOrigin = "Anonymous";
+            pbThumb.crossOrigin = "Anonymous";
+
+            fpCover.onload = () => {
+                fpCover.classList.add('loaded');
+
+                // --- AMBILIGHT ETKİSİNİ UYGULA ---
+                const rgb = getAverageRGB(fpCover);
+                const dominantColor = `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
+
+                // Tüm arayüzdeki yeşil vurgu rengini yeni renkle değiştir
+                document.documentElement.style.setProperty('--accent', dominantColor);
+
+                // Alt taraftaki (Mini) oynatıcı barına o renkte çok hafif bir parlama (Glow) efekti ver
+                const playerBar = document.querySelector('.player-bar');
+                playerBar.style.borderTopColor = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.5)`;
+                playerBar.style.boxShadow = `0 -10px 40px rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.15)`;
+            };
+
+            pbThumb.onload = () => pbThumb.classList.add('loaded');
+
+            fpCover.src = s.cover;
+            pbThumb.src = s.cover;
+
+            document.getElementById('fpBg').style.backgroundImage = `url(${s.cover})`;
+
+            // LRC sıfırla
+            syncedLyrics = [];
+            currentLyricIndex = 0;
+
+            // Şarkı değiştiğinde kalp butonunu kontrol et
+            updateLikeButtonStatus();
+        }
+
+        // ====== LRC PARSING ======
+        function parseLRC(lrcText) {
+            const lines = lrcText.split('\n');
+            const lyrics = [];
+
+            for (const line of lines) {
+                const match = line.match(/^\[(\d+):(\d+(?:\.\d+)?)\](.*)$/);
+                if (match) {
+                    const min = parseInt(match[1]);
+                    const sec = parseFloat(match[2]);
+                    const time = min * 60 + sec;
+                    const text = match[3].trim();
+                    if (text) lyrics.push({ time, text });
+                }
+            }
+
+            return lyrics;
+        }
+
+        // ====== LRC SENKRONIZASYON ======
+        function updateSyncedLyrics() {
+            if (!player || syncedLyrics.length === 0) return;
+
+            const currentTime = player.getCurrentTime();
+
+            for (let i = 0; i < syncedLyrics.length; i++) {
+                if (currentTime >= syncedLyrics[i].time &&
+                    (i === syncedLyrics.length - 1 || currentTime < syncedLyrics[i + 1].time)) {
+
+                    if (currentLyricIndex !== i) {
+                        currentLyricIndex = i;
+                        renderSyncedLyrics();
+                    }
+                    break;
+                }
+            }
+        }
+
+        // ====== SENKRONIZE LYRICS RENDER ======
+        function renderSyncedLyrics() {
+            const lyricsEl = document.getElementById('fpLyrics');
+            let html = '';
+
+            for (let i = 0; i < syncedLyrics.length; i++) {
+                const isActive = i === currentLyricIndex;
+                const opacity = isActive ? '1' : '0.4';
+                const size = isActive ? '28px' : '24px';
+                const weight = isActive ? '700' : '400';
+
+                html += `<div style="
+                    opacity: ${opacity};
+                    font-size: ${size};
+                    font-weight: ${weight};
+                    transition: opacity 0.3s ease, font-size 0.3s ease, font-weight 0.3s ease;
+                    padding: 8px 0;
+                    cursor: pointer;
+                    display: block;
+                " onclick="jumpToLyric(${i})">${syncedLyrics[i].text}</div>`;
+            }
+
+            lyricsEl.innerHTML = html;
+
+            const activeEl = lyricsEl.children[currentLyricIndex];
+            if (activeEl) {
+                activeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        // ====== LYRICS'E TIKLAYARAK ATLAMA (FIXED) ======
+        function jumpToLyric(index) {
+            if (player && syncedLyrics[index]) {  // ✅ ! yerine === yoklama
+                player.seekTo(syncedLyrics[index].time, true);
+                currentLyricIndex = index;
+                renderSyncedLyrics();
+            }
+        }
+
+        // ====== FETCH LYRICS (LRC DESTEKLI) ======
+        async function fetchLyrics(s) {
+            const el = document.getElementById('fpLyrics');
+            el.innerHTML = '<div style="margin-top:50px; text-align: center;"><i class="fa-solid fa-spinner fa-spin"></i> Sözler aranıyor...</div>';
+
+            try {
+                const res = await fetch(`${API}/get-lyrics?artist=${encodeURIComponent(s.artist)}&title=${encodeURIComponent(s.title)}`);
+                const data = await res.json();
+
+                console.log(`[LYRICS] Kaynak: ${data.source}, LRC: ${data.hasLRC}`);
+
+                if (data.hasLRC && data.lyrics && data.lyrics.includes('[')) {
+                    console.log('[LYRICS] LRC bulundu, senkronize mod aktif');
+                    syncedLyrics = parseLRC(data.lyrics);
+                    currentLyricIndex = 0;
+
+                    if (syncedLyrics.length > 0) {
+                        renderSyncedLyrics();
+                    } else {
+                        el.innerHTML = '<div style="text-align: center; color: #999;">Parse edilemedi, metin olarak gösteriliyor...</div>' + data.lyrics.replace(/\n/g, '<br>');
+                    }
+                } else {
+                    console.log('[LYRICS] Düz metin lyrics modu');
+                    syncedLyrics = [];
+                    el.innerHTML = data.lyrics.replace(/\n/g, '<br>');
+                }
+            } catch (e) {
+                console.error('[LYRICS ERROR]', e);
+                el.innerText = "Sözler bulunamadı.";
+            }
+        }
+
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        document.getElementsByTagName('script')[0].parentNode.insertBefore(tag, document.getElementsByTagName('script')[0]);
+
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('player', {
+                height: '100%',
+                width: '100%',
+                videoId: '',
+                playerVars: { 'autoplay': 1, 'controls': 0 },
+                events: { 'onStateChange': onStateChange }
+            });
+        }
+
+        // Premium Modal Kontrolleri
+        function openPremiumModal() { document.getElementById('premiumModal').style.display = 'flex'; }
+        function closePremiumModal() { document.getElementById('premiumModal').style.display = 'none'; }
+
+        async function downloadCurrentSong() {
+            if (currentIndex === -1 || !queue[currentIndex]) return;
+
+            // 1. Kullanıcı giriş yapmış mı kontrol et
+            const userStr = localStorage.getItem('sonic_user');
+            if (!userStr) {
+                alert("Şarkı indirebilmek için önce giriş yapmalısınız.");
+                openAuthModal(); // Giriş ekranını aç
+                return;
+            }
+
+            // 2. Kullanıcının paketini kontrol et
+            const user = JSON.parse(userStr);
+            if (user.plan !== 'premium') {
+                openPremiumModal(); // Basic ise Premium ekranını aç
+                return;
+            }
+
+            // 3. Kullanıcı Premium ise indirme işlemini başlat
+            const song = queue[currentIndex];
+            const btn = document.querySelector('.fa-download');
+            const originalClass = btn.className;
+
+            btn.className = "fa-solid fa-spinner fa-spin"; // Yükleniyor ikonu
+
+            try {
+                const res = await fetch(`${API}/download-track?id=${song.videoId}`);
+                const data = await res.json();
+
+                if (data.url) {
+                    window.open(data.url, '_blank');
+                } else {
+                    alert("İndirme servisi şu an kullanılamıyor.");
+                }
+            } catch (error) {
+                console.error("Hata:", error);
+                alert("Bir bağlantı hatası oluştu.");
+            } finally {
+                btn.className = originalClass;
+            }
+        }
+
+        function setCoverAnimation(isPlaying) {
+            const fpCover = document.getElementById('fpCover');
+            if (isPlaying) {
+                fpCover.classList.add('playing');
+            } else {
+                fpCover.classList.remove('playing');
+            }
+        }
+
+        function onStateChange(e) {
+            const isPlaying = (e.data == 1);
+            const cls = isPlaying ? 'fa-solid fa-pause' : 'fa-solid fa-play';
+            document.getElementById('playIcon').className = cls;
+            document.getElementById('fpPlayIcon').className = cls;
+
+            setCoverAnimation(isPlaying);
+
+            if (isPlaying) startTimer(); else stopTimer();
+            if (e.data == 0) {
+                if (isRepeat) { player.seekTo(0); player.playVideo(); }
+                else { playNext(); }
+            }
+        }
+
+        function togglePlay() { if (player) player.getPlayerState() == 1 ? player.pauseVideo() : player.playVideo(); }
+        async function playNext() {
+            if (queue.length === 0) return;
+
+            // 1. Sıradaki şarkı indeksini belirle
+            if (isShuffle) {
+                currentIndex = Math.floor(Math.random() * queue.length);
+            } else {
+                currentIndex++;
+                if (currentIndex >= queue.length) currentIndex = 0;
+            }
+
+            const nextSong = queue[currentIndex];
+
+            // 2. Reklam Kontrolü
+            const userStr = localStorage.getItem('sonic_user');
+            const user = userStr ? JSON.parse(userStr) : null;
+
+            if (!user || user.plan === 'basic') {
+                songCounter++;
+                if (songCounter >= AD_INTERVAL) {
+                    songCounter = 0;
+                    // Reklamı başlatırken arka planda şarkıyı çözmeye başla
+                    preResolveNextSong(nextSong);
+                    openAdModal();
+                    return;
+                }
+            }
+
+            // Reklam yoksa doğrudan oynat
+            loadAndPlaySong(nextSong);
+        }
+        async function preResolveNextSong(song) {
+            if (song.videoId) return; // Zaten ID varsa işlem yapma
+            try {
+                const res = await fetch(`${API}/resolve-track?q=${encodeURIComponent(song.artist + " " + song.title)}`);
+                const data = await res.json();
+                if (data.found) song.videoId = data.videoId;
+            } catch (e) { console.log("Ön yükleme hatası"); }
+        }
+        function playPrev() {
+            if (queue.length === 0) return;
+            if (player && player.getCurrentTime() > 3) player.seekTo(0);
+            else { currentIndex--; if (currentIndex < 0) currentIndex = queue.length - 1; loadAndPlaySong(queue[currentIndex]); }
+        }
+
+        function startTimer() { stopTimer(); timer = setInterval(updateProgress, 1000); }
+        function stopTimer() { clearInterval(timer); }
+
+        function updateProgress() {
+            if (!player || !player.getCurrentTime) return;
+            const c = player.getCurrentTime();
+            const d = player.getDuration();
+            if (d > 0) {
+                const pct = (c / d) * 100 + '%';
+                document.getElementById('progFill').style.width = pct;
+                document.getElementById('currTime').innerText = fmt(c);
+                document.getElementById('durTime').innerText = fmt(d);
+                document.getElementById('fpProgFill').style.width = pct;
+                document.getElementById('fpCurrTime').innerText = fmt(c);
+                document.getElementById('fpDurTime').innerText = fmt(d);
+
+                // ✅ Senkronize lyrics güncelle
+                updateSyncedLyrics();
+            }
+        }
+
+        function fmt(s) { return Math.floor(s / 60) + ':' + (Math.floor(s % 60) < 10 ? '0' : '') + Math.floor(s % 60); }
+
+        function seekClick(e, type) {
+            if (!player) return;
+            const bar = e.currentTarget;
+            const rect = bar.getBoundingClientRect();
+            const percent = (e.clientX - rect.left) / rect.width;
+            player.seekTo(percent * player.getDuration(), true);
+        }
+
+        function setVolume(v) { if (player) player.setVolume(v); }
+        function toggleShuffle() { isShuffle = !isShuffle; }
+        function toggleRepeat() { isRepeat = !isRepeat; }
+        function showPage(p) {
+            ['homeView', 'searchView', 'libraryView', 'artistView'].forEach(id => document.getElementById(id).style.display = 'none');
+            document.getElementById(p + 'View').style.display = 'block';
+
+            if (p === 'library') {
+                loadLibrary();
+            }
+        }
+        // Beğenilen şarkıları hafızadan çekiyoruz
+        // Anahtar ismini sonic_likes olarak güncelledik
+        let likedSongs = JSON.parse(localStorage.getItem('sonic_likes')) || [];
+
+        function toggleLikeCurrent(event) {
+            if (currentIndex === -1 || !queue[currentIndex]) return;
+            const currentSong = queue[currentIndex];
+
+            const index = likedSongs.findIndex(s => s.videoId === currentSong.videoId || (s.title === currentSong.title && s.artist === currentSong.artist));
+
+            if (index > -1) {
+                likedSongs.splice(index, 1);
+            } else {
+                likedSongs.push(currentSong);
+                // EĞER ŞARKI BEĞENİLDİYSE: Animasyonu başlat
+                // Mouse tıklama koordinatlarını al (event gönderildiyse) veya buton konumunu bul
+                const x = event ? event.clientX : window.innerWidth / 2;
+                const y = event ? event.clientY : window.innerHeight - 100;
+                createHeartPop(x, y);
+            }
+
+            localStorage.setItem('sonic_likes', JSON.stringify(likedSongs));
+            updateLikeButtonStatus(); //
+
+            if (document.getElementById('libraryView').style.display === 'block') {
+                loadLibrary();
+            }
+
+
+        }
+
+        // Kalpleri oluşturan yardımcı fonksiyon
+        function createHeartPop(x, y) {
+            for (let i = 0; i < 6; i++) {
+                const heart = document.createElement('i');
+                heart.className = 'fa-solid fa-heart floating-heart';
+
+                // Rastgele yayılım verelim
+                const offsetX = (Math.random() - 0.5) * 60;
+                const offsetY = (Math.random() - 0.5) * 40;
+
+                heart.style.left = (x + offsetX) + 'px';
+                heart.style.top = (y + offsetY) + 'px';
+
+                // Rastgele boyut ve hız
+                heart.style.fontSize = (Math.random() * 10 + 15) + 'px';
+                heart.style.animationDuration = (0.5 + Math.random() * 0.5) + 's';
+
+                document.body.appendChild(heart);
+
+                // Animasyon bitince temizle
+                setTimeout(() => heart.remove(), 1000);
+            }
+        }
+
+        function updateLikeButtonStatus() {
+            if (currentIndex === -1 || !queue[currentIndex]) return;
+            const currentSong = queue[currentIndex];
+            const isLiked = likedSongs.some(s => s.videoId === currentSong.videoId || (s.title === currentSong.title && s.artist === currentSong.artist));
+
+            // 1. Tam Ekran Oynatıcıdaki Kalbi Güncelle
+            const fpIcon = document.querySelector('#fpLikeBtn i');
+            if (fpIcon) {
+                fpIcon.className = isLiked ? 'fa-solid fa-heart' : 'fa-regular fa-heart';
+                fpIcon.style.color = isLiked ? 'var(--accent)' : '#fff';
+            }
+
+            // 2. Alt Çubuktaki (Mini Player) Kalbi Güncelle
+            const miniIcon = document.querySelector('#miniLikeBtn i');
+            if (miniIcon) {
+                miniIcon.className = isLiked ? 'fa-solid fa-heart' : 'fa-regular fa-heart';
+                miniIcon.style.color = isLiked ? 'var(--accent)' : 'var(--text-muted)';
+            }
+        }
+
+        function loadLibrary() {
+            const grid = document.getElementById('libraryGrid');
+            if (likedSongs.length === 0) {
+                grid.innerHTML = '<div style="color:#666; padding:20px;">Henüz hiç şarkı beğenmediniz. Şarkı çalarken kalp ikonuna tıklayarak buraya ekleyebilirsiniz.</div>';
+                return;
+            }
+            // Mevcut renderList fonksiyonunuzu kullanarak beğenilenleri ekrana basıyoruz
+            renderList(likedSongs, grid);
+        }
+
+        async function showArtistProfile(artistName) {
+            console.log(`[ARTIST PROFILE] ${artistName} gösteriliyor...`);
+
+            document.getElementById('homeView').style.display = 'none';
+            document.getElementById('searchView').style.display = 'none';
+            document.getElementById('libraryView').style.display = 'none';
+            document.getElementById('artistView').style.display = 'block';
+
+            document.getElementById('artHeroName').textContent = artistName;
+            document.getElementById('artHeroImg').src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
+            const container = document.getElementById('artistSongsContainer');
+            container.innerHTML = '<div style="padding:20px; color:#666;"><i class="fa-solid fa-spinner fa-spin"></i> Şarkılar yükleniyor...</div>';
+
+            try {
+                const res = await fetch(`${API}/get-artist-songs?artist=${encodeURIComponent(artistName)}`);
+                const songs = await res.json();
+
+                if (songs.length === 0) {
+                    container.innerHTML = '<div style="padding:20px; color:#666;">Bu sanatçıya ait şarkı bulunamadı.</div>';
+                    return;
+                }
+
+                document.getElementById('artHeroImg').src = songs[0].cover;
+                document.getElementById('artHeroBg').style.backgroundImage = `url(${songs[0].cover})`;
+
+                let html = `<div class="playlist-header"><span>#</span><span>ŞARKI</span><span>SANATÇI</span><span style="text-align:right">SÜRE</span></div>`;
+                songs.forEach((s, i) => {
+                    const safeData = JSON.stringify(songs).replace(/'/g, "&apos;");
+                    html += `
+                    <div class="song-row" onclick='playContext(${safeData}, ${i})'>
+                        <span style="color:var(--accent); font-weight:bold;">${i + 1}</span>
+                        <div class="song-info">
+                            <img src="${s.cover}" onerror="this.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'">
+                            <div class="song-title">${s.title}</div>
+                        </div>
+                        <div class="artist-link" onclick="event.stopPropagation(); showArtistProfile('${s.artist.replace(/'/g, "\\'")}')">${s.artist}</div>
+                        <div>${s.duration}</div>
+                    </div>
+                `;
+                });
+
+                container.innerHTML = html;
+
+            } catch (e) {
+                console.error('[ARTIST ERROR]', e);
+                container.innerHTML = '<div style="padding:20px; color:red;">Hata: Sanatçı bilgileri yüklenemedi.</div>';
+            }
+        }
+        // --- AMBILIGHT: RENK ÇIKARMA FONKSİYONU ---
+        function getAverageRGB(imgEl) {
+            const defaultRGB = { r: 29, g: 185, b: 84 }; // Varsayılan Obsidian Yeşili
+            const canvas = document.createElement('canvas');
+            const context = canvas.getContext && canvas.getContext('2d');
+            let data, width, height, length, rgb = { r: 0, g: 0, b: 0 }, count = 0;
+
+            if (!context) return defaultRGB;
+
+            height = canvas.height = imgEl.naturalHeight || imgEl.offsetHeight || 200;
+            width = canvas.width = imgEl.naturalWidth || imgEl.offsetWidth || 200;
+
+            try {
+                // Resmi canvas'a çiz ve piksellerini al
+                context.drawImage(imgEl, 0, 0);
+                data = context.getImageData(0, 0, width, height);
+            } catch (e) {
+                // Tarayıcı güvenliği (CORS) nedeniyle dış resim okunamıyorsa yeşile dön
+                return defaultRGB;
+            }
+
+            length = data.data.length;
+            // Performans için her 20 pikselde bir örnek al (atlayarak tara)
+            for (let i = 0; i < length; i += 20) {
+                rgb.r += data.data[i];
+                rgb.g += data.data[i + 1];
+                rgb.b += data.data[i + 2];
+                count++;
+            }
+
+            rgb.r = Math.floor(rgb.r / count);
+            rgb.g = Math.floor(rgb.g / count);
+            rgb.b = Math.floor(rgb.b / count);
+
+            // Eğer bulunan renk çok koyu/siyah ise (tasarımda kaybolmaması için) biraz aydınlat
+            const brightness = (rgb.r * 299 + rgb.g * 587 + rgb.b * 114) / 1000;
+            if (brightness < 50) {
+                rgb.r = Math.min(255, rgb.r + 50);
+                rgb.g = Math.min(255, rgb.g + 50);
+                rgb.b = Math.min(255, rgb.b + 50);
+            }
+
+            return rgb;
+        }
+        // --- AUTH (KAYIT / GİRİŞ) İŞLEMLERİ ---
+        let isLoginMode = false; // Başlangıçta Kayıt Ol ekranı açık
+
+        function openAuthModal() { document.getElementById('authModal').style.display = 'flex'; }
+        function closeAuthModal() { document.getElementById('authModal').style.display = 'none'; }
+
+        // Giriş ve Kayıt ekranları arasında geçiş yapma
+        function switchAuthMode() {
+            isLoginMode = !isLoginMode;
+            document.getElementById('authTitle').innerText = isLoginMode ? 'Giriş Yap' : 'Kayıt Ol';
+            document.getElementById('authEmail').style.display = isLoginMode ? 'none' : 'block'; // Girişte sadece k.adı ve şifre yeter
+            document.querySelector('.auth-submit-btn').innerText = isLoginMode ? 'Giriş Yap' : 'Kayıt Ol';
+            document.querySelector('.auth-switch').innerHTML = isLoginMode
+                ? 'Hesabın yok mu? <span onclick="switchAuthMode()">Kayıt Ol</span>'
+                : 'Zaten hesabın var mı? <span onclick="switchAuthMode()">Giriş Yap</span>';
+            document.getElementById('authMessage').innerText = ''; // Hata mesajlarını temizle
+        }
+
+        // Formu Gönderme (Server ile İletişim)
+        async function handleAuth() {
+            const username = document.getElementById('authUsername').value.trim();
+            const email = document.getElementById('authEmail').value.trim();
+            const password = document.getElementById('authPassword').value.trim();
+            const msgEl = document.getElementById('authMessage');
+
+            msgEl.style.color = '#fff';
+            msgEl.innerText = 'İşlem yapılıyor...';
+
+            if (!isLoginMode) {
+                // --- KAYIT OL (REGISTER) ---
+                try {
+                    // Senin server.js içindeki /api/register rotana istek atıyoruz
+                    const res = await fetch(`${API}/api/register`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username, email, password })
+                    });
+                    const data = await res.json();
+
+                    if (res.ok) {
+                        msgEl.style.color = 'var(--accent)';
+                        msgEl.innerText = data.message + ' Giriş ekranına yönlendiriliyorsunuz...';
+                        setTimeout(() => switchAuthMode(), 2000); // 2 saniye sonra giriş yap ekranına geç
+                    } else {
+                        msgEl.style.color = '#ff4d4d'; // Kırmızı hata rengi
+                        msgEl.innerText = data.message;
+                    }
+                } catch (e) {
+                    msgEl.style.color = '#ff4d4d';
+                    msgEl.innerText = 'Sunucuya bağlanılamadı. Lütfen Node.js sunucunuzun açık olduğundan emin olun.';
+                }
+            } else {
+                // --- GİRİŞ YAP (LOGIN) ---
+                try {
+                    const res = await fetch(`${API}/api/login`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username, password }) // Girişte email kutusu gizli olduğu için username kutusunu yolluyoruz
+                    });
+                    const data = await res.json();
+
+                    if (res.ok) {
+                        msgEl.style.color = 'var(--accent)';
+                        msgEl.innerText = data.message;
+
+                        // Token ve kullanıcı bilgisini tarayıcıya (localStorage) kaydet
+                        localStorage.setItem('sonic_token', data.token);
+                        localStorage.setItem('sonic_user', JSON.stringify(data.user));
+
+                        // 1.5 saniye sonra pencereyi kapat ve arayüzü güncelle
+                        setTimeout(() => {
+                            closeAuthModal();
+                            checkAuthStatus(); // Arayüzü giriş yapmış kullanıcıya göre değiştir
+                        }, 1500);
+                    } else {
+                        msgEl.style.color = '#ff4d4d';
+                        msgEl.innerText = data.message;
+                    }
+                } catch (e) {
+                    msgEl.style.color = '#ff4d4d';
+                    msgEl.innerText = 'Sunucuya bağlanılamadı.';
+                }
+            }
+        }
+        // --- OTURUM KONTROLÜ VE ARAYÜZ GÜNCELLEMESİ ---
+        function checkAuthStatus() {
+            const token = localStorage.getItem('sonic_token');
+            const userStr = localStorage.getItem('sonic_user');
+            const authBtn = document.querySelector('.nav-item[onclick="openAuthModal()"]');
+
+            if (token && userStr && authBtn) {
+                const user = JSON.parse(userStr);
+                // Kullanıcı giriş yapmışsa butonu Profil / Çıkış butonuna dönüştür
+                authBtn.innerHTML = `
+                    <div style="display:flex; flex-direction:column; gap:3px;">
+                        <span style="color:#fff;"><i class="fa-solid fa-user-check"></i> ${user.username}</span>
+                        <span style="font-size:10px; color:var(--accent);">${user.plan.toUpperCase()} PLAN</span>
+                    </div>
+                    <i class="fa-solid fa-right-from-bracket" style="margin-left:auto; color:#888;" title="Çıkış Yap" onclick="event.stopPropagation(); logoutUser()"></i>
+                `;
+                authBtn.removeAttribute('onclick'); // Modalın açılmasını engelle
+                authBtn.style.cursor = 'default';
+                authBtn.style.background = 'rgba(29, 185, 84, 0.1)'; // Hafif yeşil bir arkaplan
+            }
+        }
+
+        function logoutUser() {
+            localStorage.removeItem('sonic_token');
+            localStorage.removeItem('sonic_user');
+            window.location.reload(); // Sayfayı yenile ve eski haline getir
+        }
+
+        // Sayfa yüklendiğinde oturum durumunu kontrol et
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuthStatus();
+        });
+    </script>
+    <div id="authModal" class="auth-modal" style="display: none;">
+        <div class="auth-box">
+            <i class="fa-solid fa-xmark auth-close" onclick="closeAuthModal()"></i>
+            <h2 id="authTitle">Kayıt Ol</h2>
+
+            <input type="text" id="authUsername" placeholder="Kullanıcı Adı" class="auth-input">
+            <input type="email" id="authEmail" placeholder="E-posta Adresi" class="auth-input">
+            <input type="password" id="authPassword" placeholder="Şifre" class="auth-input">
+
+            <button class="auth-submit-btn" onclick="handleAuth()">Kayıt Ol</button>
+
+            <p class="auth-switch">Zaten hesabın var mı? <span onclick="switchAuthMode()">Giriş Yap</span></p>
+            <div id="authMessage" style="margin-top: 15px; font-size: 14px; text-align: center;"></div>
+        </div>
+    </div>
+    <div id="premiumModal" class="auth-modal" style="display: none; z-index: 4000;">
+        <div class="auth-box"
+            style="text-align: center; border-color: #ffd700; box-shadow: 0 20px 50px rgba(255, 215, 0, 0.15);">
+            <i class="fa-solid fa-xmark auth-close" onclick="closePremiumModal()"></i>
+            <i class="fa-solid fa-crown" style="font-size: 45px; color: #ffd700; margin-bottom: 10px;"></i>
+            <h2 style="color: #ffd700; font-weight: 900;">Premium'a Geç</h2>
+            <p style="color: #ccc; font-size: 14px; margin-bottom: 15px; line-height: 1.5;">
+                Şarkıları cihazınıza MP3 olarak indirmek ve reklamsız kesintisiz müzik dinlemek için Sonic Premium üyesi
+                olmalısınız.
+            </p>
+            <button class="auth-submit-btn" style="background: linear-gradient(45deg, #ffd700, #ff8c00); color: #000;"
+                onclick="alert('Ödeme altyapısı (Stripe/Iyzico) yakında entegre edilecek!')">
+                Hemen Yükselt (Aylık 29.99 TL)
+            </button>
+        </div>
+    </div>
+    <div id="adModal" class="auth-modal" style="display: none; z-index: 5000;">
+        <div class="auth-box" style="text-align: center; border-color: var(--accent);">
+            <span id="adTimer" style="position: absolute; top: 15px; left: 15px; font-size: 12px; color: #888;">Reklam:
+                5s</span>
+            <div style="font-size: 12px; color: var(--accent); font-weight: bold; margin-bottom: 10px;">SPONSORLU İÇERİK
+            </div>
+            <img src="https://via.placeholder.com/300x250?text=Sonic+Premium+Ayricaligini+Yasa" id="adImage"
+                style="width: 100%; border-radius: 8px; margin-bottom: 15px;">
+            <h3 id="adTitle">Kesintisiz Müzik mi İstiyorsun?</h3>
+            <p style="font-size: 13px; color: #aaa; margin-bottom: 15px;">Premium'a geçerek reklamları tamamen
+                kaldırabilirsin.</p>
+            <button class="auth-submit-btn" style="width: 100%;" onclick="openPremiumModal(); closeAdModal();">PREMIUM'A
+                GÖZ AT</button>
+        </div>
+    </div>
+</body>
+
+</html>
